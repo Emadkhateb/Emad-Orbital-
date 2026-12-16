@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Sky UK 1990s Palette -->
-    <color name="orbital_dark_blue">#0D1B35</color>
-    <color name="sky_mid_blue">#1A3560</color>
-    <color name="sky_header_blue">#1E3D72</color>
-    <color name="sky_tab_selected">#132B55</color>
-    <color name="sky_cyan">#00CCFF</color>
-    <color name="sky_yellow">#FFCC00</color>
+    <!-- EMAD 8K Luxury Dark & Gold Palette -->
+    <color name="orbital_dark_blue">#090D16</color>
+    <color name="sky_mid_blue">#111827</color>
+    <color name="sky_header_blue">#161F33</color>
+    <color name="sky_tab_selected">#1E293B</color>
+    <color name="sky_cyan">#F5C451</color>
+    <color name="sky_yellow">#FDE047</color>
     <color name="sky_white">#FFFFFF</color>
-    <color name="sky_input_bg">#0A1525</color>
-    <color name="sky_red">#FF2222</color>
-    <color name="sky_light_blue">#4488CC</color>
+    <color name="sky_input_bg">#070A12</color>
+    <color name="sky_red">#EF4444</color>
+    <color name="sky_light_blue">#94A3B8</color>
 </resources>
