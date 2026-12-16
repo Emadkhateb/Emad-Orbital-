@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://android.com"
+    xmlns:app="http://android.com"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0A0916"
+    android:background="#070A12"
     android:orientation="vertical">
 
     <include
         android:id="@+id/rail"
         layout="@layout/view_nebula_rail"
         android:layout_width="match_parent"
-        android:layout_height="68dp" />
+        android:layout_height="64dp" />
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/nb_scroll"
@@ -26,29 +26,34 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Hero -->
+            <!-- EMAD 8K Luxury Hero Banner -->
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="270dp">
+                android:layout_height="245dp"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="24dp"
+                android:background="#0E1422">
 
                 <ImageView
                     android:id="@+id/nb_hero_art"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
+                    android:alpha="0.45"
                     android:importantForAccessibility="no"
                     android:scaleType="centerCrop" />
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/bg_nb_hero_scrim" />
+                    android:background="#88070A12" />
 
                 <ImageView
                     android:id="@+id/nb_hero_logo"
-                    android:layout_width="240dp"
-                    android:layout_height="135dp"
+                    android:layout_width="210dp"
+                    android:layout_height="115dp"
                     android:layout_gravity="end|center_vertical"
-                    android:layout_marginEnd="64dp"
+                    android:layout_marginEnd="40dp"
                     android:importantForAccessibility="no"
                     android:scaleType="fitCenter"
                     android:visibility="gone" />
@@ -65,14 +70,14 @@
                         android:id="@+id/nb_hero_badge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_nb_badge"
-                        android:letterSpacing="0.05"
-                        android:paddingStart="10dp"
+                        android:background="#1E293B"
+                        android:letterSpacing="0.06"
+                        android:paddingStart="12dp"
                         android:paddingTop="4dp"
-                        android:paddingEnd="10dp"
+                        android:paddingEnd="12dp"
                         android:paddingBottom="4dp"
-                        android:text="CONTINUE WATCHING"
-                        android:textColor="#22D3EE"
+                        android:text="EMAD 8K ULTRA HD"
+                        android:textColor="#F5C451"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -83,9 +88,9 @@
                         android:layout_marginTop="10dp"
                         android:ellipsize="end"
                         android:maxLines="2"
-                        android:text="Orbital"
+                        android:text="EMAD 8K Player"
                         android:textColor="#FFFFFF"
-                        android:textSize="34sp"
+                        android:textSize="30sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -96,8 +101,8 @@
                         android:ellipsize="end"
                         android:maxLines="2"
                         android:text=""
-                        android:textColor="#B8B5D6"
-                        android:textSize="14sp" />
+                        android:textColor="#CBD5E1"
+                        android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/nb_hero_plot"
@@ -105,11 +110,11 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:ellipsize="end"
-                        android:maxLines="3"
-                        android:maxWidth="560dp"
+                        android:maxLines="2"
+                        android:maxWidth="540dp"
                         android:text=""
-                        android:textColor="#9C99C0"
-                        android:textSize="13sp"
+                        android:textColor="#94A3B8"
+                        android:textSize="12sp"
                         android:visibility="gone" />
 
                     <LinearLayout
@@ -121,32 +126,32 @@
                         <TextView
                             android:id="@+id/nb_btn_watch"
                             android:layout_width="wrap_content"
-                            android:layout_height="44dp"
-                            android:background="@drawable/bg_nb_watch"
+                            android:layout_height="42dp"
+                            android:background="#F5C451"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center"
-                            android:paddingStart="26dp"
-                            android:paddingEnd="26dp"
-                            android:text="▶  Watch now"
-                            android:textColor="#FFFFFF"
-                            android:textSize="15sp"
+                            android:paddingStart="24dp"
+                            android:paddingEnd="24dp"
+                            android:text="▶  مشاهدة الآن"
+                            android:textColor="#070A12"
+                            android:textSize="14sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/nb_btn_guide"
                             android:layout_width="wrap_content"
-                            android:layout_height="44dp"
+                            android:layout_height="42dp"
                             android:layout_marginStart="12dp"
-                            android:background="@drawable/bg_nb_secondary"
+                            android:background="#1E293B"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center"
                             android:paddingStart="22dp"
                             android:paddingEnd="22dp"
-                            android:text="TV Guide"
+                            android:text="البث المباشر"
                             android:textColor="#FFFFFF"
-                            android:textSize="15sp"
+                            android:textSize="14sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
@@ -156,8 +161,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="bottom|end"
-                    android:layout_marginEnd="32dp"
-                    android:layout_marginBottom="20dp"
+                    android:layout_marginEnd="28dp"
+                    android:layout_marginBottom="16dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:visibility="gone" />
@@ -168,6 +173,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
+                android:paddingTop="8dp"
                 android:paddingBottom="32dp" />
 
             <TextView
@@ -176,8 +182,8 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:padding="32dp"
-                android:text="Nothing to continue yet. Watch something from Live TV, Movies or Series and it will show up here."
-                android:textColor="#8A87B0"
+                android:text="اختر قسماً من الأعلى لبدء المشاهدة"
+                android:textColor="#94A3B8"
                 android:textSize="15sp"
                 android:visibility="gone" />
         </LinearLayout>
