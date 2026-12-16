@@ -54,22 +54,25 @@ object ThemeManager {
     )
 
     private val palettes = mapOf(
-        AppTheme.ORBITAL to Palette(
-            bgPrimary   = 0xFF04060D.toInt(),   // near-black deep space
-            bgHeader    = 0xFF070D1A.toInt(),   // dark midnight blue
-            bgMid       = 0xFF0C1630.toInt(),   // deep blue for cards
-            bgRowAlt    = 0xFF080E20.toInt(),   // slightly darker alternating
-            accent      = 0xFF3A9EFF.toInt(),   // electric blue orbital glow
-            highlight   = 0xFF6EC2FF.toInt(),   // lighter blue for selected
-            focus       = 0xFF1A5CB8.toInt(),   // mid-blue focus
-            tabSelected = 0xFF0E1E3A.toInt(),   // dark blue active tab
-            rowEven     = 0xFF0C1630.toInt(),
-            rowOdd      = 0xFF080E20.toInt(),
-            rowSelected = 0xFF1A4A8A.toInt(),
-            cornerRadiusDp = 0f,
-            itemMarginDp   = 3f,
-            cardElevation  = 4f
+                AppTheme.ORBITAL to Palette(
+            bgPrimary    = 0xFF070A12.toInt(),
+            bgHeader     = 0xFF0E1422.toInt(),
+            bgMid        = 0xFF141C2E.toInt(),
+            bgRowAlt     = 0xFF0F1624.toInt(),
+            accent       = 0xFFF5C451.toInt(),
+            highlight    = 0xFFFDE047.toInt(),
+            focus        = 0xFF283552.toInt(),
+            tabSelected  = 0xFF1E293B.toInt(),
+            rowEven      = 0xFF141C2E.toInt(),
+            rowOdd       = 0xFF0F1624.toInt(),
+            rowSelected  = 0xFF2B3A59.toInt(),
+            cornerRadiusDp = 10f,
+            itemMarginDp   = 4f,
+            cardElevation  = 6f,
+            accent2      = 0xFFD97706.toInt(),
+            tabTextOnSelected = 0xFF070A12.toInt()
         ),
+
         AppTheme.MONOCHROME to Palette(
             bgPrimary   = 0xFF000000.toInt(),   // true black
             bgHeader    = 0xFF000000.toInt(),   // header blends into the background
