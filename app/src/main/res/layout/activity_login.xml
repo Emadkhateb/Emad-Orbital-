@@ -100,7 +100,6 @@
                     android:textStyle="bold" />
 
                 </LinearLayout>
-            </LinearLayout>
         </FrameLayout>
 
         <!-- Form -->
