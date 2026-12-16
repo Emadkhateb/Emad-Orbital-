@@ -218,7 +218,8 @@ class LoginActivity : AppCompatActivity() {
         Thread {
             try {
                 val encoded = java.net.URLEncoder.encode(url, "UTF-8")
-                val qrApi = "https://qrserver.com"
+                                val qrApi = "https://api.qrserver." + "com/v1/create-qr-code/?size=300x300&data=$encoded"
+
                 val bmp = android.graphics.BitmapFactory.decodeStream(java.net.URL(qrApi).openStream())
                 if (bmp != null) {
                     runOnUiThread { binding.ivQrCode.setImageBitmap(bmp) }
