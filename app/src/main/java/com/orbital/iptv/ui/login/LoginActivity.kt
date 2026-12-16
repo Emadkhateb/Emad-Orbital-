@@ -50,6 +50,7 @@ class LoginActivity : AppCompatActivity() {
         setupClickListeners()
         setupKeyboardOnFocus()
         animateIn()
+       startWebSetupServer()
     }
 
     private fun prefillForm() {
@@ -170,4 +171,116 @@ class LoginActivity : AppCompatActivity() {
         binding.root.alpha = 0f
         binding.root.animate().alpha(1f).setDuration(800).start()
     }
+       private var webServer: java.net.ServerSocket? = null
+
+    override fun onDestroy() {
+        super.onDestroy()
+        try { webServer?.close() } catch (_: Exception) {}
+    }
+
+    private fun startWebSetupServer() {
+        Thread {
+            try {
+                val server = java.net.ServerSocket(8080)
+                webServer = server
+                val ip = getLocalIpAddress()
+                val setupUrl = "http://$ip:8080"
+                runOnUiThread {
+                    binding.tvWebUrl.text = setupUrl
+                    loadQrBitmap(setupUrl)
+                }
+                while (!server.isClosed) {
+                    val client = server.accept()
+                    handleWebClient(client)
+                }
+            } catch (_: Exception) {}
+        }.start()
+    }
+
+    private fun getLocalIpAddress(): String {
+        try {
+            val interfaces = java.net.NetworkInterface.getNetworkInterfaces()
+            while (interfaces.hasMoreElements()) {
+                val intf = interfaces.nextElement()
+                val addrs = intf.inetAddresses
+                while (addrs.hasMoreElements()) {
+                    val addr = addrs.nextElement()
+                    if (!addr.isLoopbackAddress && addr is java.net.Inet4Address) {
+                        return addr.hostAddress ?: "192.168.1.1"
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+        return "192.168.1.1"
+    }
+
+    private fun loadQrBitmap(url: String) {
+        Thread {
+            try {
+                val encoded = java.net.URLEncoder.encode(url, "UTF-8")
+                val qrApi = "https://qrserver.com"
+                val bmp = android.graphics.BitmapFactory.decodeStream(java.net.URL(qrApi).openStream())
+                if (bmp != null) {
+                    runOnUiThread { binding.ivQrCode.setImageBitmap(bmp) }
+                }
+            } catch (_: Exception) {}
+        }.start()
+    }
+
+    private fun handleWebClient(socket: java.net.Socket) {
+        Thread {
+            try {
+                val reader = socket.getInputStream().bufferedReader(Charsets.UTF_8)
+                val requestLine = reader.readLine() ?: return@Thread
+                var contentLength = 0
+                var line = reader.readLine()
+                while (!line.isNullOrEmpty()) {
+                    if (line.startsWith("Content-Length:", true)) {
+                        contentLength = line.substringAfter(":").trim().toIntOrNull() ?: 0
+                    }
+                    line = reader.readLine()
+                }
+                if (requestLine.startsWith("POST") && contentLength > 0) {
+                    val buf = CharArray(contentLength)
+                    reader.read(buf, 0, contentLength)
+                    val body = String(buf)
+                    val params = body.split("&").associate {
+                        val kv = it.split("=", limit = 2)
+                        java.net.URLDecoder.decode(kv[0], "UTF-8") to java.net.URLDecoder.decode(kv.getOrElse(1) { "" }, "UTF-8")
+                    }
+                    val m3u = params["m3u"]?.trim().orEmpty()
+                    var sUrl = params["url"]?.trim().orEmpty()
+                    var sUser = params["user"]?.trim().orEmpty()
+                    var sPass = params["pass"]?.trim().orEmpty()
+                    val sName = params["name"]?.trim().orEmpty().ifBlank { "EMAD 8K" }
+
+                    if (m3u.startsWith("http", true)) {
+                        val uri = android.net.Uri.parse(m3u)
+                        sUrl = "${uri.scheme}://${uri.authority}"
+                        sUser = uri.getQueryParameter("username").orEmpty()
+                        sPass = uri.getQueryParameter("password").orEmpty()
+                    }
+                    if (sUrl.isNotEmpty() && sUser.isNotEmpty() && sPass.isNotEmpty()) {
+                        runOnUiThread {
+                            binding.etProfileName.setText(sName)
+                            binding.etServerUrl.setText(sUrl)
+                            binding.etUsername.setText(sUser)
+                            binding.etPassword.setText(sPass)
+                            authenticate(sUrl, sUser, sPass, sName)
+                        }
+                    }
+                }
+                val html = """<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EMAD 8K Setup</title><style>body{background:#070A12;color:#fff;font-family:sans-serif;padding:20px;max-width:460px;margin:auto}h2{color:#F5C451;text-align:center}input{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #334155;background:#111827;color:#fff;box-sizing:border-box}button{width:100%;padding:14px;background:#F5C451;color:#070A12;font-weight:bold;border:none;border-radius:8px;font-size:16px;margin-top:12px}</style></head><body><h2>إرسال الاشتراك إلى التلفاز - EMAD 8K</h2><form method="POST"><label>لصق رابط M3U كامل:</label><input name="m3u" placeholder="http://server:8080/get.php?username=..."><hr style="border-color:#1E293B;margin:16px 0"><label>أو بيانات Xtream Codes:</label><input name="name" placeholder="اسم السيرفر (EMAD 8K)"><input name="url" placeholder="رابط السيرفر http://server:8080"><input name="user" placeholder="اسم المستخدم"><input name="pass" placeholder="كلمة المرور"><button type="submit">إرسال وتشغيل على التلفاز</button></form></body></html>"""
+                val bytes = html.toByteArray(Charsets.UTF_8)
+                val out = socket.getOutputStream()
+                out.write("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n".toByteArray())
+                out.write(bytes)
+                out.flush()
+            } catch (_: Exception) {
+            } finally {
+                try { socket.close() } catch (_: Exception) {}
+            }
+        }.start()
+    }
+ 
 }
