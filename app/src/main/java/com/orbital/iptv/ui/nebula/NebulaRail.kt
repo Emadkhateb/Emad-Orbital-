@@ -61,6 +61,11 @@ object NebulaRail {
             style(view, item == selected)
             view.setOnFocusChangeListener { v, _ -> style(v as LinearLayout, item == selected) }
         }
+                listOf(
+            rail.navGuide, rail.navSports, rail.navEmby,
+            rail.navPlex, rail.navTorbox, rail.navMore
+        ).forEach { it.visibility = View.GONE }
+
         startClock(rail.navClock)
         refresh(activity, rail)
 
