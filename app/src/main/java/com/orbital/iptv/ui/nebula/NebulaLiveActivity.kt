@@ -340,14 +340,14 @@ class NebulaLiveActivity : AppCompatActivity() {
             .setBufferDurationsMs(1500, 12000, 350, 700)
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
-                val p = ExoPlayer.Builder(this)
+                        val p = ExoPlayer.Builder(this)
             .setLoadControl(loadControl)
             .setRenderersFactory(
-                PcmOnlyRenderersFactory(this, false)
+                DefaultRenderersFactory(this)
                     .setEnableDecoderFallback(true)
                     .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
             )
-            .setMediaSourceFactory(
+
                 DefaultMediaSourceFactory(
                     http,
                     androidx.media3.extractor.DefaultExtractorsFactory()
