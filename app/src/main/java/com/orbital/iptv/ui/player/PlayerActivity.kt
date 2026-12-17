@@ -276,14 +276,17 @@ class PlayerActivity : AppCompatActivity() {
         binding.btnNews.setOnClickListener { toggleNewsTicker() }
         binding.btnGoalFlash.setOnClickListener { toggleGoalFlash() }
         binding.btnOpenIn.setOnClickListener { launchExternalPlayer() }
-        binding.root.setOnClickListener {
+                binding.root.setOnClickListener {
             if (hasError) {
                 if (!isLive && retryPositionMs > 0L) resumeMs = retryPositionMs
                 playMedia()
+            } else if (isLive && ChannelQueue.entries.isNotEmpty()) {
+                showQuickChannelPicker()
             } else {
                 showOverlay()
             }
         }
+
 
         updateScoresButton()
         if (TickerManager.tickerEnabled) startTicker()
@@ -1677,4 +1680,28 @@ class PlayerActivity : AppCompatActivity() {
             player.release()
         }
     }
+     private fun showQuickChannelPicker() {
+        showOverlay()
+        val list = ChannelQueue.entries
+        if (list.isEmpty()) return
+        val names = list.mapIndexed { i, e -> "${i + 1}. ${e.name}" }.toTypedArray()
+        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("قائمة القنوات")
+            .setSingleChoiceItems(names, ChannelQueue.currentIndex.coerceIn(0, list.lastIndex)) { dialog, which ->
+                ChannelQueue.currentIndex = which
+                val chosen = list[which]
+                dialog.dismiss()
+                val nextIntent = Intent(this, PlayerActivity::class.java).apply {
+                    putExtra(EXTRA_STREAM_URL, chosen.streamUrl)
+                    putExtra(EXTRA_CHANNEL_NAME, chosen.name)
+                    putExtra(EXTRA_STREAM_ID, chosen.streamId)
+                    putExtra(EXTRA_IS_LIVE, true)
+                }
+                startActivity(nextIntent)
+                finish()
+            }
+            .setNegativeButton("إغلاق", null)
+            .show()
+    }
+   
 }
