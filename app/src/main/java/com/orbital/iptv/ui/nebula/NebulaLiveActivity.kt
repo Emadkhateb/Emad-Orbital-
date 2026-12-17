@@ -345,7 +345,7 @@ class NebulaLiveActivity : AppCompatActivity() {
             .setRenderersFactory(
                 DefaultRenderersFactory(this)
                     .setEnableDecoderFallback(true)
-                    .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_OFF)
+                    .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
             )
             .setMediaSourceFactory(
                 DefaultMediaSourceFactory(
@@ -412,7 +412,20 @@ class NebulaLiveActivity : AppCompatActivity() {
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         )
         isPreviewFullscreen = true
+               box.isFocusable = true
+        box.isFocusableInTouchMode = true
+        box.requestFocus()
         box.setOnClickListener { exitPreviewFullscreen() }
+        box.setOnKeyListener { _, keyCode, event ->
+            if (event.action == android.view.KeyEvent.ACTION_DOWN &&
+                (keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER ||
+                 keyCode == android.view.KeyEvent.KEYCODE_ENTER ||
+                 keyCode == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER)) {
+                exitPreviewFullscreen()
+                true
+            } else false
+        }
+ 
     }
 
     private fun exitPreviewFullscreen(): Boolean {
@@ -424,6 +437,8 @@ class NebulaLiveActivity : AppCompatActivity() {
         contentRoot.removeView(box)
         parent.addView(box, previewOriginalIndex.coerceIn(0, parent.childCount), previewOriginalParams)
         box.setOnClickListener(null)
+        box.setOnKeyListener(null)
+        box.isFocusable = false
         isPreviewFullscreen = false
         return true
     }
