@@ -272,9 +272,10 @@ class PlayerActivity : AppCompatActivity() {
         updateSurroundButton()
         binding.btnSurround.setOnClickListener { toggleSurroundSound() }
         binding.btnSubs.setOnClickListener { showSubtitlePicker() }
-        binding.btnScores.setOnClickListener { toggleTicker() }
-        binding.btnNews.setOnClickListener { toggleNewsTicker() }
-        binding.btnGoalFlash.setOnClickListener { toggleGoalFlash() }
+        binding.btnScores.visibility = android.view.View.GONE
+        binding.btnNews.visibility = android.view.View.GONE
+        binding.btnGoalFlash.visibility = android.view.View.GONE
+
         binding.btnOpenIn.setOnClickListener { launchExternalPlayer() }
         binding.root.setOnClickListener {
             if (hasError) {
