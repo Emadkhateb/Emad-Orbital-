@@ -326,22 +326,30 @@ class NebulaLiveActivity : AppCompatActivity() {
     private fun scheduleFocusPreview(stream: LiveStream) {
         handler.removeCallbacks(previewRunnable)
         binding.nbPreviewMsg.text = ""
-        handler.postDelayed(previewRunnable, 600)
+        handler.postDelayed(previewRunnable, 80)
     }
 
     private fun ensurePlayer(): ExoPlayer {
         player?.let { return it }
-        val http = DefaultHttpDataSource.Factory()
-            .setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
+                val http = DefaultHttpDataSource.Factory()
+            .setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
+            .setConnectTimeoutMs(4000)
+            .setReadTimeoutMs(6000)
             .setAllowCrossProtocolRedirects(true)
+        val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
+            .setBufferDurationsMs(1500, 12000, 350, 700)
+            .setPrioritizeTimeOverSizeThresholds(true)
+            .build()
         val p = ExoPlayer.Builder(this)
+            .setLoadControl(loadControl)
             .setRenderersFactory(
                 PcmOnlyRenderersFactory(this, false)
                     .setEnableDecoderFallback(true)
-                    .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+                    .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
             )
             .setMediaSourceFactory(DefaultMediaSourceFactory(http))
             .build()
+
         p.setVideoTextureView(binding.nbPreviewTexture)
         p.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
