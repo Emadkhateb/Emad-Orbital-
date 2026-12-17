@@ -276,16 +276,17 @@ class PlayerActivity : AppCompatActivity() {
         binding.btnNews.setOnClickListener { toggleNewsTicker() }
         binding.btnGoalFlash.setOnClickListener { toggleGoalFlash() }
         binding.btnOpenIn.setOnClickListener { launchExternalPlayer() }
-                binding.root.setOnClickListener {
+        binding.root.setOnClickListener {
             if (hasError) {
                 if (!isLive && retryPositionMs > 0L) resumeMs = retryPositionMs
                 playMedia()
-            } else if (isLive && ChannelQueue.entries.isNotEmpty()) {
-                showQuickChannelPicker()
+            } else if (isLive) {
+                finish()
             } else {
                 showOverlay()
             }
         }
+       
 
 
         updateScoresButton()
