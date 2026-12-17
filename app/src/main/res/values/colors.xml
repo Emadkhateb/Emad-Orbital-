@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- EMAD 8K Luxury Dark & Gold Palette -->
-    <color name="orbital_dark_blue">#090D16</color>
-    <color name="sky_mid_blue">#111827</color>
-    <color name="sky_header_blue">#161F33</color>
-    <color name="sky_tab_selected">#1E293B</color>
-    <color name="sky_cyan">#F5C451</color>
-    <color name="sky_yellow">#FDE047</color>
+    <!-- EMAD 8K Royal Blue & Violet Palette -->
+    <color name="orbital_dark_blue">#080B16</color>
+    <color name="sky_mid_blue">#10162F</color>
+    <color name="sky_header_blue">#161E3F</color>
+    <color name="sky_tab_selected">#252B54</color>
+    <color name="sky_cyan">#38BDF8</color>
+    <color name="sky_yellow">#A855F7</color>
     <color name="sky_white">#FFFFFF</color>
-    <color name="sky_input_bg">#070A12</color>
+    <color name="sky_input_bg">#060913</color>
     <color name="sky_red">#EF4444</color>
     <color name="sky_light_blue">#94A3B8</color>
 </resources>
