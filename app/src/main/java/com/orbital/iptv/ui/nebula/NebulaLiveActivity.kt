@@ -347,7 +347,7 @@ class NebulaLiveActivity : AppCompatActivity() {
                     .setEnableDecoderFallback(true)
                     .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
             )
-
+            .setMediaSourceFactory(
                 DefaultMediaSourceFactory(
                     http,
                     androidx.media3.extractor.DefaultExtractorsFactory()
