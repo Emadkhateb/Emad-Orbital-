@@ -111,7 +111,7 @@ class NebulaHomeActivity : AppCompatActivity() {
         setContentView(binding.root)
         setupNav()
         val cards = listOf(
-            binding.cardLiveTv to { startActivity(android.content.Intent(this, com.orbital.iptv.ui.home.HomeActivity::class.java)) },
+            binding.cardLiveTv to { startActivity(android.content.Intent(this, NebulaLiveActivity::class.java)) },
             binding.cardMovies to { startActivity(android.content.Intent(this, com.orbital.iptv.ui.vod.VodActivity::class.java)) },
             binding.cardSeries to { startActivity(android.content.Intent(this, com.orbital.iptv.ui.series.SeriesActivity::class.java)) },
             binding.cardSettings to { binding.rail.navSettings.performClick() },
