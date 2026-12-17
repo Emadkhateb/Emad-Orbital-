@@ -377,7 +377,7 @@ class NebulaLiveActivity : AppCompatActivity() {
             selectedChannel = stream
             startPreview(stream)
         }
-        RecentChannelsManager.record(this, stream.name, stream.streamId, viewModel.buildStreamUrl(stream.streamId))
+        RecentChannelsManager.record(this, stream.name, stream.streamId, viewModel.buildStreamUrl(stream.streamId),stream.streamIcon)
         if (isPreviewFullscreen) return
         val box = (binding.nbPreviewTexture.parent as? View) ?: return
         val parent = (box.parent as? ViewGroup) ?: return
