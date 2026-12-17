@@ -437,10 +437,20 @@ class NebulaLiveActivity : AppCompatActivity() {
         contentRoot.removeView(box)
         parent.addView(box, previewOriginalIndex.coerceIn(0, parent.childCount), previewOriginalParams)
         box.setOnClickListener(null)
-        box.setOnKeyListener(null)
+          box.setOnKeyListener(null)      
+
         box.isFocusable = false
         isPreviewFullscreen = false
         return true
+    }
+    private fun zapChannelInFullscreen(step: Int) {
+        if (shownChannels.isEmpty()) return
+        val curIdx = shownChannels.indexOfFirst { it.streamId == selectedChannel?.streamId }.coerceAtLeast(0)
+        val nextIdx = (curIdx + step + shownChannels.size) % shownChannels.size
+        val nextCh = shownChannels[nextIdx]
+        selectedChannel = nextCh
+        startPreview(nextCh)
+        binding.nbChList.scrollToPosition(nextIdx)
     }
 
     @Deprecated("Deprecated in Java")
