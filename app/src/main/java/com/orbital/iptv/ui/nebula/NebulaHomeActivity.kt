@@ -143,9 +143,7 @@ class NebulaHomeActivity : AppCompatActivity() {
         // Theme was changed away from NEBULA from the settings screen we launched — hand back to
         // whichever home that theme uses.
         ThemeManager.load(this)
-        if (ThemeManager.current != ThemeManager.AppTheme.NEBULA) {
-            routeToClassicHome(); return
-        }
+        
         NebulaRail.refresh(this, binding.rail)
         // A different server was picked in Settings: drop the previous server's movie hero.
         val profileId = PrefsManager.getActiveProfileId(this)
