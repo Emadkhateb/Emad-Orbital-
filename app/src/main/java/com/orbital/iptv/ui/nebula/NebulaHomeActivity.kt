@@ -112,7 +112,7 @@ class NebulaHomeActivity : AppCompatActivity() {
             binding.cardLiveTv to { startActivity(android.content.Intent(this, NebulaLiveActivity::class.java)) },
             binding.cardMovies to { startActivity(android.content.Intent(this, com.orbital.iptv.ui.vod.VodActivity::class.java)) },
             binding.cardSeries to { startActivity(android.content.Intent(this, com.orbital.iptv.ui.series.SeriesActivity::class.java)) },
-            binding.cardSettings to { binding.rail.navSettings.performClick() },
+            binding.cardSettings to { openClassic(openSettings = true) },
             binding.cardSearch to { startActivity(android.content.Intent(this, com.orbital.iptv.ui.search.GlobalSearchActivity::class.java)) },
             binding.cardFavs to { startActivity(android.content.Intent(this, com.orbital.iptv.ui.favourites.FavouritesActivity::class.java)) }
         )
