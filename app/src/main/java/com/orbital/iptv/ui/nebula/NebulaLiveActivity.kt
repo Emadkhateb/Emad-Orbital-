@@ -340,22 +340,24 @@ class NebulaLiveActivity : AppCompatActivity() {
             .setBufferDurationsMs(1500, 12000, 350, 700)
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
-        val p = ExoPlayer.Builder(this)
+                val p = ExoPlayer.Builder(this)
             .setLoadControl(loadControl)
             .setRenderersFactory(
                 PcmOnlyRenderersFactory(this, false)
                     .setEnableDecoderFallback(true)
-                                .setMediaSourceFactory(
+                    .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
+            )
+            .setMediaSourceFactory(
                 DefaultMediaSourceFactory(
                     http,
                     androidx.media3.extractor.DefaultExtractorsFactory()
-                   .setTsExtractorFlags(androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES)
-                   .setTsExtractorTimestampSearchBytes(15000)
+                        .setTsExtractorFlags(androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES)
+                        .setTsExtractorTimestampSearchBytes(15000)
                 )
             )
-
-            .setMediaSourceFactory(DefaultMediaSourceFactory(http))
             .build()
+
+        
 
         p.setVideoTextureView(binding.nbPreviewTexture)
         p.addListener(object : Player.Listener {
@@ -374,6 +376,7 @@ class NebulaLiveActivity : AppCompatActivity() {
         val url = viewModel.buildStreamUrl(stream.streamId)
         if (url.isBlank()) return
         val p = ensurePlayer()
+        p.stop()
         p.setMediaItem(MediaItem.fromUri(url))
         p.prepare()
         p.playWhenReady = true
