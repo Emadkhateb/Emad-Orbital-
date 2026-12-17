@@ -326,7 +326,7 @@ class NebulaLiveActivity : AppCompatActivity() {
     private fun scheduleFocusPreview(stream: LiveStream) {
         handler.removeCallbacks(previewRunnable)
         binding.nbPreviewMsg.text = ""
-        handler.postDelayed(previewRunnable, 80)
+        handler.postDelayed(previewRunnable, 10)
     }
 
     private fun ensurePlayer(): ExoPlayer {
@@ -337,7 +337,7 @@ class NebulaLiveActivity : AppCompatActivity() {
             .setReadTimeoutMs(6000)
             .setAllowCrossProtocolRedirects(true)
         val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
-            .setBufferDurationsMs(1500, 12000, 350, 700)
+            .setBufferDurationsMs(1000, 10000, 150, 300)
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
                         val p = ExoPlayer.Builder(this)
