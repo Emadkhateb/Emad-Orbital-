@@ -345,8 +345,15 @@ class NebulaLiveActivity : AppCompatActivity() {
             .setRenderersFactory(
                 PcmOnlyRenderersFactory(this, false)
                     .setEnableDecoderFallback(true)
-                    .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
+                                .setMediaSourceFactory(
+                DefaultMediaSourceFactory(
+                    http,
+                    androidx.media3.extractor.DefaultExtractorsFactory()
+                   .setTsExtractorFlags(androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES)
+                   .setTsExtractorTimestampSearchBytes(15000)
+                )
             )
+
             .setMediaSourceFactory(DefaultMediaSourceFactory(http))
             .build()
 
