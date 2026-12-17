@@ -1691,10 +1691,8 @@ class PlayerActivity : AppCompatActivity() {
                 ChannelQueue.currentIndex = which
                 val chosen = list[which]
                 dialog.dismiss()
-                           val baseUrl = PrefsManager.getServerUrl(this).trimEnd('/')
-                val user = PrefsManager.getUsername(this)
-                val pass = PrefsManager.getPassword(this)
-                val builtUrl = "$baseUrl/live/$user/$pass/${chosen.streamId}.ts"
+                val builtUrl = streamUrl.replace("/$streamId.", "/${chosen.streamId}.")
+  
                 val nextIntent = Intent(this, PlayerActivity::class.java).apply {
                     putExtra(EXTRA_STREAM_URL, builtUrl)
                     putExtra(EXTRA_CHANNEL_NAME, chosen.name)
