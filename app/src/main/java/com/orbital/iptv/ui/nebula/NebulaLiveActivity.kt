@@ -412,45 +412,75 @@ class NebulaLiveActivity : AppCompatActivity() {
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         )
         isPreviewFullscreen = true
-               box.isFocusable = true
-        box.isFocusableInTouchMode = true
-        box.requestFocus()
-        box.setOnClickListener { exitPreviewFullscreen() }
-        box.setOnKeyListener { _, keyCode, event ->
-            if (event.action == android.view.KeyEvent.ACTION_DOWN &&
-                (keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER ||
-                 keyCode == android.view.KeyEvent.KEYCODE_ENTER ||
-                 keyCode == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER)) {
-                exitPreviewFullscreen()
-                true
-            } else false
-        }
- 
+         box.setOnClickListener { exitPreviewFullscreen() }
     }
 
     private fun exitPreviewFullscreen(): Boolean {
         if (!isPreviewFullscreen) return false
         val box = previewContainer ?: return false
         val parent = previewOriginalParent ?: return false
-        val contentRoot = findViewById<ViewGroup>(android.R.id.content) ?: return false
+        val contentRoot = window.decorView.findViewById<ViewGroup>(android.R.id.content) ?: return false
 
         contentRoot.removeView(box)
         parent.addView(box, previewOriginalIndex.coerceIn(0, parent.childCount), previewOriginalParams)
         box.setOnClickListener(null)
-          box.setOnKeyListener(null)      
-
-        box.isFocusable = false
         isPreviewFullscreen = false
+
+        val idx = shownChannels.indexOfFirst { it.streamId == selectedChannel?.streamId }
+        if (idx >= 0) {
+            binding.nbChList.scrollToPosition(idx)
+            binding.nbChList.post {
+                binding.nbChList.findViewHolderForAdapterPosition(idx)?.itemView?.requestFocus()
+            }
+        }
         return true
     }
+
     private fun zapChannelInFullscreen(step: Int) {
         if (shownChannels.isEmpty()) return
         val curIdx = shownChannels.indexOfFirst { it.streamId == selectedChannel?.streamId }.coerceAtLeast(0)
         val nextIdx = (curIdx + step + shownChannels.size) % shownChannels.size
         val nextCh = shownChannels[nextIdx]
         selectedChannel = nextCh
+        handler.removeCallbacks(previewRunnable)
         startPreview(nextCh)
         binding.nbChList.scrollToPosition(nextIdx)
+    }
+
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (isPreviewFullscreen) {
+            if (event.action == android.view.KeyEvent.ACTION_DOWN) {
+                when (event.keyCode) {
+                    android.view.KeyEvent.KEYCODE_DPAD_CENTER,
+                    android.view.KeyEvent.KEYCODE_ENTER,
+                    android.view.KeyEvent.KEYCODE_NUMPAD_ENTER -> {
+                        exitPreviewFullscreen()
+                        return true
+                    }
+                    android.view.KeyEvent.KEYCODE_DPAD_DOWN,
+                    android.view.KeyEvent.KEYCODE_CHANNEL_UP -> {
+                        zapChannelInFullscreen(1)
+                        return true
+                    }
+                    android.view.KeyEvent.KEYCODE_DPAD_UP,
+                    android.view.KeyEvent.KEYCODE_CHANNEL_DOWN -> {
+                        zapChannelInFullscreen(-1)
+                        return true
+                    }
+                }
+            } else if (event.action == android.view.KeyEvent.ACTION_UP) {
+                when (event.keyCode) {
+                    android.view.KeyEvent.KEYCODE_DPAD_CENTER,
+                    android.view.KeyEvent.KEYCODE_ENTER,
+                    android.view.KeyEvent.KEYCODE_NUMPAD_ENTER,
+                    android.view.KeyEvent.KEYCODE_DPAD_DOWN,
+                    android.view.KeyEvent.KEYCODE_DPAD_UP,
+                    android.view.KeyEvent.KEYCODE_CHANNEL_UP,
+                    android.view.KeyEvent.KEYCODE_CHANNEL_DOWN -> return true
+                }
+            }
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     @Deprecated("Deprecated in Java")
@@ -458,6 +488,7 @@ class NebulaLiveActivity : AppCompatActivity() {
         if (exitPreviewFullscreen()) return
         super.onBackPressed()
     }
+              
  
     private fun toggleFavourite(stream: LiveStream) {
         if (stream.streamId in favIds) {
