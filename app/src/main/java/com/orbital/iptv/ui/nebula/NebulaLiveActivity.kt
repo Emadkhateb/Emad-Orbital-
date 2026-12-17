@@ -143,7 +143,17 @@ class NebulaLiveActivity : AppCompatActivity() {
         NebulaRail.refresh(this, binding.rail)
         favIds = FavouritesManager.getLiveChannels(this).map { it.streamId }.toSet()
         chAdapter.notifyDataSetChanged()
+                val activeId = ChannelQueue.entries.getOrNull(ChannelQueue.currentIndex)?.streamId ?: selectedChannel?.streamId
+        val idx = shownChannels.indexOfFirst { it.streamId == activeId }
+        if (idx >= 0) {
+            selectedChannel = shownChannels[idx]
+            binding.nbChList.scrollToPosition(idx)
+            binding.nbChList.post {
+                binding.nbChList.findViewHolderForAdapterPosition(idx)?.itemView?.requestFocus()
+            }
+        }
         selectedChannel?.let { scheduleFocusPreview(it) }
+
     }
 
     override fun onPause() {
