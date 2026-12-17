@@ -152,7 +152,10 @@ class NebulaLiveActivity : AppCompatActivity() {
                 binding.nbChList.findViewHolderForAdapterPosition(idx)?.itemView?.requestFocus()
             }
         }
-        selectedChannel?.let { scheduleFocusPreview(it) }
+              selectedChannel?.let { ch ->
+            handler.postDelayed({ scheduleFocusPreview(ch) }, 900L)
+        }
+  
 
     }
 
