@@ -110,6 +110,22 @@ class NebulaHomeActivity : AppCompatActivity() {
         binding = ActivityNebulaHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setupNav()
+        val cards = listOf(
+            binding.cardLiveTv to { startActivity(android.content.Intent(this, com.orbital.iptv.ui.home.HomeActivity::class.java)) },
+            binding.cardMovies to { startActivity(android.content.Intent(this, com.orbital.iptv.ui.vod.VodActivity::class.java)) },
+            binding.cardSeries to { startActivity(android.content.Intent(this, com.orbital.iptv.ui.series.SeriesActivity::class.java)) },
+            binding.cardSettings to { binding.rail.navSettings.performClick() },
+            binding.cardSearch to { startActivity(android.content.Intent(this, com.orbital.iptv.ui.search.GlobalSearchActivity::class.java)) },
+            binding.cardFavs to { startActivity(android.content.Intent(this, com.orbital.iptv.ui.favourites.FavouritesActivity::class.java)) }
+        )
+        cards.forEach { (view, action) ->
+            view.setOnClickListener { action() }
+            view.setOnFocusChangeListener { v, hasFocus ->
+                v.animate().scaleX(if (hasFocus) 1.06f else 1.0f).scaleY(if (hasFocus) 1.06f else 1.0f).setDuration(140).start()
+                v.setBackgroundColor(if (hasFocus) 0xFF2E235C.toInt() else 0xFF141C3A.toInt())
+            }
+        }
+        binding.cardLiveTv.requestFocus()
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
