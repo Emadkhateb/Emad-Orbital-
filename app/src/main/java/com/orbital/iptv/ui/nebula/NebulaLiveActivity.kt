@@ -324,6 +324,7 @@ class NebulaLiveActivity : AppCompatActivity() {
     // ── Preview player ────────────────────────────────────────────────────────
 
     private fun scheduleFocusPreview(stream: LiveStream) {
+                if (isPreviewFullscreen) return
         handler.removeCallbacks(previewRunnable)
         binding.nbPreviewMsg.text = ""
         handler.postDelayed(previewRunnable, 10)
@@ -372,21 +373,17 @@ class NebulaLiveActivity : AppCompatActivity() {
         return p
     }
 
-       private fun startPreview(stream: LiveStream) {
+         private fun startPreview(stream: LiveStream) {
         val url = viewModel.buildStreamUrl(stream.streamId)
         if (url.isBlank()) return
-        handler.removeCallbacks(previewRunnable)
         val p = ensurePlayer()
         p.stop()
         p.clearMediaItems()
-        handler.postDelayed({
-            if (selectedChannel?.streamId == stream.streamId) {
-                p.setMediaItem(MediaItem.fromUri(url))
-                p.prepare()
-                p.playWhenReady = true
-            }
-        }, 250L)
+        p.setMediaItem(MediaItem.fromUri(url))
+        p.prepare()
+        p.playWhenReady = true
     }
+  
  
 
     private fun releasePlayer() {
