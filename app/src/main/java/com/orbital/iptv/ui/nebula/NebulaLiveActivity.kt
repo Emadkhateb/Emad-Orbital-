@@ -68,6 +68,11 @@ class NebulaLiveActivity : AppCompatActivity() {
     private val repository = XtreamRepository()
     private val handler = Handler(Looper.getMainLooper())
     private val timeFmt = SimpleDateFormat("HH:mm", Locale.UK)
+    private var isPreviewFullscreen = false
+    private var previewContainer: View? = null
+    private var previewOriginalParent: ViewGroup? = null
+    private var previewOriginalParams: ViewGroup.LayoutParams? = null
+    private var previewOriginalIndex = 0
 
     private data class CatRow(val category: LiveCategory, val count: Int)
     private data class NowInfo(
@@ -152,9 +157,7 @@ class NebulaLiveActivity : AppCompatActivity() {
                 binding.nbChList.findViewHolderForAdapterPosition(idx)?.itemView?.requestFocus()
             }
         }
-              selectedChannel?.let { ch ->
-            handler.postDelayed({ scheduleFocusPreview(ch) }, 900L)
-        }
+              
   
 
     }
@@ -368,22 +371,51 @@ class NebulaLiveActivity : AppCompatActivity() {
 
     // ── Actions ───────────────────────────────────────────────────────────────
 
-    private fun playFullscreen(stream: LiveStream) {
+       private fun playFullscreen(stream: LiveStream) {
         handler.removeCallbacks(previewRunnable)
-        releasePlayer()
-        ChannelQueue.entries = shownChannels.map { ChannelQueue.Entry(it.streamId, it.name, it.num ?: -1) }
-        ChannelQueue.currentIndex = shownChannels.indexOfFirst { it.streamId == stream.streamId }.coerceAtLeast(0)
-        val url = viewModel.buildStreamUrl(stream.streamId)
-        RecentChannelsManager.record(this, stream.name, stream.streamId, url, stream.streamIcon)
-        startActivity(Intent(this, PlayerActivity::class.java).apply {
-            putExtra(PlayerActivity.EXTRA_STREAM_URL, url)
-            putExtra(PlayerActivity.EXTRA_CHANNEL_NAME, stream.name)
-            putExtra(PlayerActivity.EXTRA_STREAM_ID, stream.streamId)
-            putExtra(PlayerActivity.EXTRA_IS_LIVE, true)
-            stream.num?.let { putExtra(PlayerActivity.EXTRA_CHANNEL_NUM, it) }
-        })
+        if (selectedChannel?.streamId != stream.streamId || player == null) {
+            selectedChannel = stream
+            startPreview(stream)
+        }
+        RecentChannelsManager.record(this, stream.name, stream.streamId, viewModel.buildStreamUrl(stream.streamId))
+        if (isPreviewFullscreen) return
+        val box = (binding.nbPreviewTexture.parent as? View) ?: return
+        val parent = (box.parent as? ViewGroup) ?: return
+        val contentRoot = findViewById<ViewGroup>(android.R.id.content) ?: return
+
+        previewContainer = box
+        previewOriginalParent = parent
+        previewOriginalParams = box.layoutParams
+        previewOriginalIndex = parent.indexOfChild(box)
+
+        parent.removeView(box)
+        contentRoot.addView(
+            box,
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        isPreviewFullscreen = true
+        box.setOnClickListener { exitPreviewFullscreen() }
     }
 
+    private fun exitPreviewFullscreen(): Boolean {
+        if (!isPreviewFullscreen) return false
+        val box = previewContainer ?: return false
+        val parent = previewOriginalParent ?: return false
+        val contentRoot = findViewById<ViewGroup>(android.R.id.content) ?: return false
+
+        contentRoot.removeView(box)
+        parent.addView(box, previewOriginalIndex.coerceIn(0, parent.childCount), previewOriginalParams)
+        box.setOnClickListener(null)
+        isPreviewFullscreen = false
+        return true
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (exitPreviewFullscreen()) return
+        super.onBackPressed()
+    }
+ 
     private fun toggleFavourite(stream: LiveStream) {
         if (stream.streamId in favIds) {
             FavouritesManager.removeLive(this, stream.streamId)
