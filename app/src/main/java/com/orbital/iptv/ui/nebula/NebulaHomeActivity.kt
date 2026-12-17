@@ -104,9 +104,7 @@ class NebulaHomeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         supportActionBar?.hide()
         ThemeManager.load(this)
-        if (ThemeManager.current != ThemeManager.AppTheme.NEBULA) {
-            routeToClassicHome(); return
-        }
+        
         binding = ActivityNebulaHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setupNav()
