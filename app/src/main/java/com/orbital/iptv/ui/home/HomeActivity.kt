@@ -135,7 +135,7 @@ class HomeActivity : AppCompatActivity() {
         // activity to have already called load()) would bake in the default ORBITAL palette
         // regardless of the user's saved theme.
         ThemeManager.load(this)
-        if (ThemeManager.current == ThemeManager.AppTheme.NEBULA && !fromNebula) {
+        if (!fromNebula) {
             startActivity(Intent(this, com.orbital.iptv.ui.nebula.NebulaHomeActivity::class.java))
             finish()
             return
