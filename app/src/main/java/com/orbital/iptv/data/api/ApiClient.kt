@@ -87,7 +87,7 @@ object ApiClient {
 
     fun buildStreamUrl(serverUrl: String, username: String, password: String, streamId: Int): String {
         val base = if (serverUrl.endsWith("/")) serverUrl else "$serverUrl/"
-        return "${base}live/$username/$password/$streamId.ts"
+        return "${base}live/$username/$password/$$liveFormat"
     }
 
     fun buildVodUrl(serverUrl: String, username: String, password: String, streamId: Int, ext: String): String {
