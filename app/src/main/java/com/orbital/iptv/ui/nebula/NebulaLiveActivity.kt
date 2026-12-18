@@ -314,11 +314,12 @@ class NebulaLiveActivity : AppCompatActivity() {
         binding.nbPreviewMsg.text = ""
         handler.postDelayed(previewRunnable, 600)
     }
-        private fun ensureVlcPlayer(): org.videolan.libvlc.MediaPlayer {
+            private fun ensureVlcPlayer(): org.videolan.libvlc.MediaPlayer {
         vlcPlayer?.let { return it }
         val options = arrayListOf(
             "--network-caching=1200",
             "--live-caching=1200",
+            "--http-user-agent=IPTVSmartersPlayer",
             "--clock-jitter=0",
             "--clock-synchro=0",
             "--drop-late-frames",
@@ -326,15 +327,12 @@ class NebulaLiveActivity : AppCompatActivity() {
         )
         val vlc = org.videolan.libvlc.LibVLC(this, options)
         val mp = org.videolan.libvlc.MediaPlayer(vlc)
-        mp.vlcVout.setVideoView(binding.nbPreviewTexture)
-        mp.vlcVout.attachViews()
         mp.setEventListener { event ->
             runOnUiThread {
                 when (event.type) {
                     org.videolan.libvlc.MediaPlayer.Event.Playing -> binding.nbPreviewMsg.text = ""
                     org.videolan.libvlc.MediaPlayer.Event.Buffering -> {
-                        if (event.buffering < 100f) binding.nbPreviewMsg.text = "Loading ${event.buffering.toInt()}%"
-                        else binding.nbPreviewMsg.text = ""
+                        binding.nbPreviewMsg.text = if (event.buffering < 100f) "Loading ${event.buffering.toInt()}%" else ""
                     }
                     org.videolan.libvlc.MediaPlayer.Event.EncounteredError -> binding.nbPreviewMsg.text = "Preview unavailable"
                 }
@@ -351,13 +349,19 @@ class NebulaLiveActivity : AppCompatActivity() {
         val mp = ensureVlcPlayer()
         val vlc = libVlc ?: return
         mp.stop()
+        if (!mp.vlcVout.areViewsAttached()) {
+            mp.vlcVout.setVideoView(binding.nbPreviewTexture)
+            mp.vlcVout.attachViews()
+        }
         val media = org.videolan.libvlc.Media(vlc, android.net.Uri.parse(url))
         media.setHWDecoderEnabled(true, false)
         media.addOption(":network-caching=1200")
+        media.addOption(":http-user-agent=IPTVSmartersPlayer")
         mp.media = media
         media.release()
         mp.play()
     }
+
 
     private fun releasePlayer() {
         try {
