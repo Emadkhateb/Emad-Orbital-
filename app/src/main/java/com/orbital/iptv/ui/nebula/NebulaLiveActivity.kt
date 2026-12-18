@@ -338,7 +338,7 @@ class NebulaLiveActivity : AppCompatActivity() {
             .setReadTimeoutMs(6000)
             .setAllowCrossProtocolRedirects(true)
         val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
-            .setBufferDurationsMs(1000, 10000, 150, 300)
+            .setBufferDurationsMs(2000, 15000, 450, 800)
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
                         val p = ExoPlayer.Builder(this)
