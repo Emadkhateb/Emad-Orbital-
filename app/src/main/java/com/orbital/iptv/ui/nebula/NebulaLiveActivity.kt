@@ -94,7 +94,9 @@ class NebulaLiveActivity : AppCompatActivity() {
     private lateinit var catAdapter: CategoryAdapter
     private lateinit var chAdapter: ChannelAdapter
 
-    private var player: ExoPlayer? = null
+        private var libVlc: org.videolan.libvlc.LibVLC? = null
+    private var vlcPlayer: org.videolan.libvlc.MediaPlayer? = null
+
     private var initialFocusDone = false
 
     private val previewRunnable = Runnable { selectedChannel?.let { startPreview(it) } }
@@ -312,46 +314,62 @@ class NebulaLiveActivity : AppCompatActivity() {
         binding.nbPreviewMsg.text = ""
         handler.postDelayed(previewRunnable, 600)
     }
-
-    private fun ensurePlayer(): ExoPlayer {
-        player?.let { return it }
-        val http = DefaultHttpDataSource.Factory()
-            .setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
-            .setAllowCrossProtocolRedirects(true)
-        val p = ExoPlayer.Builder(this)
-            .setRenderersFactory(
-                PcmOnlyRenderersFactory(this, false)
-                    .setEnableDecoderFallback(true)
-                    .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
-            )
-            .setMediaSourceFactory(DefaultMediaSourceFactory(http))
-            .build()
-        p.setVideoTextureView(binding.nbPreviewTexture)
-        p.addListener(object : Player.Listener {
-            override fun onPlaybackStateChanged(state: Int) {
-                binding.nbPreviewMsg.text = if (state == Player.STATE_BUFFERING) "Loading..." else ""
+        private fun ensureVlcPlayer(): org.videolan.libvlc.MediaPlayer {
+        vlcPlayer?.let { return it }
+        val options = arrayListOf(
+            "--network-caching=1200",
+            "--live-caching=1200",
+            "--clock-jitter=0",
+            "--clock-synchro=0",
+            "--drop-late-frames",
+            "--skip-frames"
+        )
+        val vlc = org.videolan.libvlc.LibVLC(this, options)
+        val mp = org.videolan.libvlc.MediaPlayer(vlc)
+        mp.vlcVout.setVideoView(binding.nbPreviewTexture)
+        mp.vlcVout.attachViews()
+        mp.setEventListener { event ->
+            runOnUiThread {
+                when (event.type) {
+                    org.videolan.libvlc.MediaPlayer.Event.Playing -> binding.nbPreviewMsg.text = ""
+                    org.videolan.libvlc.MediaPlayer.Event.Buffering -> {
+                        if (event.buffering < 100f) binding.nbPreviewMsg.text = "Loading ${event.buffering.toInt()}%"
+                        else binding.nbPreviewMsg.text = ""
+                    }
+                    org.videolan.libvlc.MediaPlayer.Event.EncounteredError -> binding.nbPreviewMsg.text = "Preview unavailable"
+                }
             }
-            override fun onPlayerError(error: PlaybackException) {
-                binding.nbPreviewMsg.text = "Preview unavailable. Press OK to watch."
-            }
-        })
-        player = p
-        return p
+        }
+        libVlc = vlc
+        vlcPlayer = mp
+        return mp
     }
 
     private fun startPreview(stream: LiveStream) {
         val url = viewModel.buildStreamUrl(stream.streamId)
         if (url.isBlank()) return
-        val p = ensurePlayer()
-        p.setMediaItem(MediaItem.fromUri(url))
-        p.prepare()
-        p.playWhenReady = true
+        val mp = ensureVlcPlayer()
+        val vlc = libVlc ?: return
+        mp.stop()
+        val media = org.videolan.libvlc.Media(vlc, android.net.Uri.parse(url))
+        media.setHWDecoderEnabled(true, false)
+        media.addOption(":network-caching=1200")
+        mp.media = media
+        media.release()
+        mp.play()
     }
 
     private fun releasePlayer() {
-        player?.release()
-        player = null
+        try {
+            vlcPlayer?.stop()
+            vlcPlayer?.vlcVout?.detachViews()
+            vlcPlayer?.release()
+            libVlc?.release()
+        } catch (_: Exception) {}
+        vlcPlayer = null
+        libVlc = null
     }
+
 
     // ── Actions ───────────────────────────────────────────────────────────────
 
