@@ -337,26 +337,20 @@ class NebulaLiveActivity : AppCompatActivity() {
             .setConnectTimeoutMs(4000)
             .setReadTimeoutMs(6000)
             .setAllowCrossProtocolRedirects(true)
-        val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
-            .setBufferDurationsMs(2000, 15000, 450, 800)
+                val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
+            .setBufferDurationsMs(2500, 15000, 600, 1000)
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
-                        val p = ExoPlayer.Builder(this)
+        val p = ExoPlayer.Builder(this)
             .setLoadControl(loadControl)
             .setRenderersFactory(
                 DefaultRenderersFactory(this)
                     .setEnableDecoderFallback(true)
                     .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
             )
-            .setMediaSourceFactory(
-                DefaultMediaSourceFactory(
-                    http,
-                    androidx.media3.extractor.DefaultExtractorsFactory()
-                        .setTsExtractorFlags(androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES)
-                        .setTsExtractorTimestampSearchBytes(4000)
-                )
-            )
+            .setMediaSourceFactory(DefaultMediaSourceFactory(http))
             .build()
+
 
         
 
