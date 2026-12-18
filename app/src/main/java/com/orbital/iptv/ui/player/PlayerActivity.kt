@@ -272,23 +272,18 @@ class PlayerActivity : AppCompatActivity() {
         updateSurroundButton()
         binding.btnSurround.setOnClickListener { toggleSurroundSound() }
         binding.btnSubs.setOnClickListener { showSubtitlePicker() }
-        binding.btnScores.visibility = android.view.View.GONE
-        binding.btnNews.visibility = android.view.View.GONE
-        binding.btnGoalFlash.visibility = android.view.View.GONE
-
+        binding.btnScores.setOnClickListener { toggleTicker() }
+        binding.btnNews.setOnClickListener { toggleNewsTicker() }
+        binding.btnGoalFlash.setOnClickListener { toggleGoalFlash() }
         binding.btnOpenIn.setOnClickListener { launchExternalPlayer() }
         binding.root.setOnClickListener {
             if (hasError) {
                 if (!isLive && retryPositionMs > 0L) resumeMs = retryPositionMs
                 playMedia()
-            } else if (isLive) {
-                finish()
             } else {
                 showOverlay()
             }
         }
-       
-
 
         updateScoresButton()
         if (TickerManager.tickerEnabled) startTicker()
@@ -1682,32 +1677,4 @@ class PlayerActivity : AppCompatActivity() {
             player.release()
         }
     }
-     private fun showQuickChannelPicker() {
-        showOverlay()
-        val list = ChannelQueue.entries
-        if (list.isEmpty()) return
-        val names = list.mapIndexed { i, e -> "${i + 1}. ${e.name}" }.toTypedArray()
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("قائمة القنوات")
-            .setSingleChoiceItems(names, ChannelQueue.currentIndex.coerceIn(0, list.lastIndex)) { dialog, which ->
-                ChannelQueue.currentIndex = which
-                val chosen = list[which]
-                dialog.dismiss()
-                val builtUrl = streamUrl.replace("/$streamId.", "/${chosen.streamId}.")
-  
-                val nextIntent = Intent(this, PlayerActivity::class.java).apply {
-                    putExtra(EXTRA_STREAM_URL, builtUrl)
-                    putExtra(EXTRA_CHANNEL_NAME, chosen.name)
-                    putExtra(EXTRA_STREAM_ID, chosen.streamId)
-                    putExtra(EXTRA_CHANNEL_NUM, chosen.num)
-                    putExtra(EXTRA_IS_LIVE, true)
-                }
-                startActivity(nextIntent)
-                finish()
-     
-            }
-            .setNegativeButton("إغلاق", null)
-            .show()
-    }
-   
 }
